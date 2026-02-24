@@ -407,6 +407,18 @@ func main() {
 	http.HandleFunc("/sitemap_generator", makeHandler(DefaultMaxDepth, DefaultMaxPages, "sitemap_generator", standardLimiters))
 	http.HandleFunc("/sitemap_premium", makeHandler(PremiumMaxDepth, PremiumMaxPages, "sitemap_premium", premiumLimiters))
 
+	http.HandleFunc("/ping", func(w http.ResponseWriter, r *http.Request) {
+		ip := getIP(r)
+		if !standardLimiters.allow(ip) {
+			log.Printf("rate limit exceeded for %s on /ping", ip)
+			http.Error(w, "Rate limit exceeded. Please try again later.", http.StatusTooManyRequests)
+			return
+		}
+		logAccess("ping", ip, "")
+		w.Header().Set("Content-Type", "text/plain")
+		w.Write([]byte("pong"))
+	})
+
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFile(w, r, "index.html")
 	})
@@ -414,4 +426,3 @@ func main() {
 	fmt.Println("Server running on :8912")
 	log.Fatal(http.ListenAndServe(":8912", nil))
 }
-
