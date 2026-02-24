@@ -12,3 +12,11 @@ also, to update
 go build -o crawler main8912v5.go
 sudo systemctl restart sitemap
 ```
+
+
+to update nginx:
+
+```
+sudo vim /etc/nginx/sites-available/sitemap-api
+sudo systemctl reload nginx
+```
